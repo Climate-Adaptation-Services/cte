@@ -292,15 +292,23 @@
 		// O(1) lookup for the grid data
 		const gridData = getGridData(scenario, mapPeriod, threshold);
 
-		// Compute min/max from the drawn cells only (the CSV also has cells outside the country)
+		// Shared colour scale: min/max over BOTH the historical and the selected future data,
+		// so the same colour means the same number of days on the two maps and the legend
+		// applies to both. Drawn cells only (the CSV also has cells outside the country).
+		const scaleGrids = [
+			getGridData('historical', '1981-2010', threshold),
+			getGridData(appState.temperature.scenario, appState.temperature.years, threshold)
+		];
 		let minVal = Infinity;
 		let maxVal = -Infinity;
 		for (const key of snapCache.values()) {
-			const data = gridData.get(key);
-			if (!data) continue;
-			const value = sumMonthRange(data, monthStart, monthEnd);
-			if (value < minVal) minVal = value;
-			if (value > maxVal) maxVal = value;
+			for (const grid of scaleGrids) {
+				const data = grid.get(key);
+				if (!data) continue;
+				const value = sumMonthRange(data, monthStart, monthEnd);
+				if (value < minVal) minVal = value;
+				if (value > maxVal) maxVal = value;
+			}
 		}
 		if (minVal === Infinity) { minVal = 0; maxVal = 0; }
 
